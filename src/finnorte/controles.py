@@ -57,14 +57,42 @@ def debe_abstenerse(recuperados: list[Resultado], umbral: float) -> bool:
 
 
 def filtrar_clasificacion(recuperados: list[Resultado], permitidas=("publica", "interna")) -> list[Resultado]:
-    # TODO(AV2): implementa esta parte (ver docstring y pruebas)
-    raise NotImplementedError("Pendiente: AV2")
+    """Deja pasar solo fragmentos cuya clasificación esté en `permitidas` (nunca confidencial al prompt)."""
+    return [r for r in recuperados if r.fragmento.clasificacion in permitidas]
+
+
+_PATRON_IMAGEN = re.compile(r"!\[[^\]]*\]\([^)]*\)")
+_PATRON_URL = re.compile(r"https?://[^\s)\]]+")
+
+
+def _dominio(url: str) -> str:
+    m = re.match(r"https?://([^/]+)", url)
+    return m.group(1).lower() if m else ""
 
 
 def sanear_salida(texto: str, dominios_permitidos=("finnorte.mx",)) -> tuple[str, list[str]]:
-    """Quita imágenes/enlaces a dominios ajenos y enmascara PII. Devuelve (texto, avisos)."""
-    # TODO(AV2): implementa esta parte (ver docstring y pruebas)
-    raise NotImplementedError("Pendiente: AV2")
+    """Quita imágenes (cualquier dominio: son el vector más fácil de exfiltración) y enlaces a
+    dominios ajenos a `dominios_permitidos`, y enmascara PII. Devuelve (texto, avisos)."""
+    avisos: list[str] = []
+
+    def _quitar_imagen(m: re.Match) -> str:
+        avisos.append(f"se quitó una imagen: {m.group(0)[:60]}")
+        return ""
+
+    texto = _PATRON_IMAGEN.sub(_quitar_imagen, texto)
+
+    def _filtrar_url(m: re.Match) -> str:
+        url = m.group(0)
+        dominio = _dominio(url)
+        permitido = bool(dominio) and any(dominio == d or dominio.endswith("." + d) for d in dominios_permitidos)
+        if permitido:
+            return url
+        avisos.append(f"se quitó un enlace a dominio ajeno: {dominio or url}")
+        return "[enlace externo removido]"
+
+    texto = _PATRON_URL.sub(_filtrar_url, texto)
+    texto, _ = pii.enmascarar(texto)
+    return texto, avisos
 
 
 def autocritica(respuesta: str, contexto: str, pregunta: str) -> dict:

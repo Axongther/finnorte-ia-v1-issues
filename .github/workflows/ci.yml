@@ -9,8 +9,8 @@ on:
   pull_request:
 
 env:
-  CASOS: evals/comun.jsonl              # tu equipo: evals/<tu variante>.jsonl
-  SISTEMA: ""                           # tu equipo: finnorte.variante:sistema
+  CASOS: evals/v1-qa.jsonl
+  SISTEMA: "finnorte.variante:sistema"
 
 jobs:
   pruebas:

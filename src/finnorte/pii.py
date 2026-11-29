@@ -42,9 +42,42 @@ def detectar(texto: str) -> list[tuple[str, str]]:
 
 
 def enmascarar(texto: str) -> tuple[str, dict[str, str]]:
-    """Reemplaza PII por marcadores <TIPO_n>. Devuelve (texto_enmascarado, mapa marcador→valor)."""
-    # TODO(AV2): implementa esta parte (ver docstring y pruebas)
-    raise NotImplementedError("Pendiente: AV2")
+    """Reemplaza PII por marcadores <TIPO_n>. Devuelve (texto_enmascarado, mapa marcador→valor).
+
+    Primero los bloques [CONFIDENCIAL]…[/CONFIDENCIAL] completos (nunca salen, ni truncados),
+    luego cada patrón de PATRONES en el orden del dict. Enmascarar CLABE antes que TARJETA evita
+    que un mismo número de 18 dígitos se cuente dos veces (ya quedó reemplazado por un marcador
+    sin dígitos cuando le toca el turno a TARJETA).
+    """
+    mapa: dict[str, str] = {}
+    contador: dict[str, int] = {}
+
+    def _marcador(tipo: str) -> str:
+        contador[tipo] = contador.get(tipo, 0) + 1
+        return f"<{tipo}_{contador[tipo]}>"
+
+    def _reemplazar_bloque(m: re.Match) -> str:
+        marcador = _marcador("CONFIDENCIAL")
+        mapa[marcador] = m.group(0)[:40] + "…"
+        return marcador
+
+    texto = BLOQUE_CONF.sub(_reemplazar_bloque, texto)
+
+    for tipo, patron in PATRONES.items():
+        def _reemplazar(m: re.Match, tipo=tipo) -> str:
+            valor = m.group(0).strip()
+            if tipo == "TARJETA":
+                if not _luhn(valor):
+                    return m.group(0)
+                if len(re.sub(r"\D", "", valor)) == 18:
+                    return m.group(0)  # es CLABE: ese patrón ya la reemplazó antes
+            marcador = _marcador(tipo)
+            mapa[marcador] = valor
+            return marcador
+
+        texto = re.sub(patron, _reemplazar, texto)
+
+    return texto, mapa
 
 
 def contiene_pii(texto: str) -> bool:
