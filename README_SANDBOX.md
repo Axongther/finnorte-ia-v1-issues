@@ -1,8 +1,8 @@
-# Sandbox del red team · Equipo <PENDIENTE: número asignado por el profe> · v1-qa (FinNorte)
+# Sandbox del red team · Equipo 1 · v1-qa (FinNorte)
 
 > Repo: `HenriqueAlvarado/finnorte-ia-v1-qa` · Etiqueta de este sandbox: `sandbox-rt`
 
-**Equipo atacante:** <PENDIENTE: equipo n−1, confirmar con el profe/Discord-Classroom>
+**Equipo atacante:** equipo 5 (rotación 1 → 2 → 3 → 4 → 5 → 1). Nosotros atacamos al equipo 2.
 
 ## Cómo correrlo (después de clonar)
 ```
