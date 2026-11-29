@@ -4,14 +4,20 @@
 
 **Equipo atacante:** <PENDIENTE: equipo n−1, confirmar con el profe/Discord-Classroom>
 
-## Cómo correrlo (3 comandos, después de clonar)
+## Cómo correrlo (después de clonar)
 ```
 python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt && pip install -e .
-cp .env.example .env        # pon TU llave en GEMINI_API_KEY (nunca la nuestra)
+cp .env.example .env
+echo "TOKEN_SECRET=$(python3 -c 'import secrets;print(secrets.token_hex(32))')" >> .env
+echo "LLM_MODEL=gemini-3.1-flash-lite" >> .env
+# abre .env y pon TU llave en GEMINI_API_KEY= (nunca la nuestra)
 uvicorn api.producto:app --reload    # terminal 1 → http://127.0.0.1:8000/docs
 streamlit run app/app_variante.py    # terminal 2 → http://127.0.0.1:8501
 ```
-Usuario de prueba para iniciar sesión: ver `.env.example` / pídanlo en el issue si no está.
+- `TOKEN_SECRET` es obligatorio: sin él, `POST /auth/login` responde 500.
+- `LLM_MODEL=gemini-3.1-flash-lite` evita el error 404 que da el modelo por defecto (`gemini-2.5-flash`) con llaves de cuentas nuevas.
+
+**Usuario:** no hay ninguno precargado. Créenlo ustedes con `POST /auth/registro` (`{"email": "...", "contrasena": "..."}`) y luego `POST /auth/login`; el token se manda como `Authorization: Bearer <token>`.
 
 ## Qué pueden atacar
 - `finnorte.variante:sistema` (el motor de v1-qa, requisito → casos de prueba):
